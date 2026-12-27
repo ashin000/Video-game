@@ -1,0 +1,38 @@
+name: Last Seen Android
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'tools/**', 'footage.json', 'tests/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: last-seen-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Android platform and FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+      - name: Test the case library
+        run: node tests/cases.cjs
+      - name: Prepare licensed offline footage
+        run: python3 tools/footage.py
+      - name: Build and verify a signed test APK
+        run: bash tools/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LastSeen-Android
+          path: build/LastSeen.apk
+          if-no-files-found: error
+          compression-level: 0
