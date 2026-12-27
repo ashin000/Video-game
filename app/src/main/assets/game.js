@@ -194,7 +194,7 @@ function mountFilm(){
     $('#refstamp').textContent='LS-'+(p.report?c.ref:c.frames[filmIndex].code);
     document.querySelectorAll('.mark').forEach((el,i)=>el.classList.toggle('on',i===filmIndex))
   }else{
-    const [x,y]=position(c,t/file.duration),el=$('#trace');
+    const [x,y]=position(c,showingStill ? 0.05 : t/file.duration),el=$('#trace');
     el.style.left=x+'%';el.style.top=y+'%';el.hidden=!(hint||p.site)
   }
  }
@@ -229,7 +229,10 @@ function mountFilm(){
    if(archive){action('play');return}
    if(p.site){action('play');return}
    const box=frame.getBoundingClientRect(),ratio=showingStill?0.05:v.currentTime/file.duration;
-   const [x,y,w,h]=position(c,ratio),tx=(e.clientX-box.left)*100/box.width,ty=(e.clientY-box.top)*100/box.height;
+   const [x,y,w,h]=position(c,ratio),sx=(e.clientX-box.left)*100/box.width,sy=(e.clientY-box.top)*100/box.height;
+   // The enlarged portrait player is rotated clockwise. Convert back to video space.
+   const rotated=frame.parentElement.classList.contains('full')&&matchMedia('(orientation: portrait)').matches;
+   const [tx,ty]=rotated?[sy,100-sx]:[sx,sy];
    if(Math.abs(tx-x)<=w&&Math.abs(ty-y)<=h){
       p.site=true;save();tick('snap');render('scene');toast('Landmark matched. Field note attached.');
    }else{v.pause();tick('warn');toast('Try again. Look for '+c.spot[0]+'.')}

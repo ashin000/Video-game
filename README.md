@@ -43,3 +43,7 @@ The APK is written to `build/LastSeen.apk`. The build script checks alignment an
 The opening illustration is AI-generated for this game. All video sources are credited by creator, original page and Pexels ID in [the shot list](footage.json) and in Settings. Clips are used as elements of this interactive work under the [Pexels license](https://www.pexels.com/license/). Do not redistribute them as standalone stock footage. Real people, brands and locations in these clips have no association with the fictional events. No game assets or footage from other games are included.
 
 Bebas Neue and DM Sans are packaged under the SIL Open Font License. The license texts accompany the fonts in [assets/fonts](app/src/main/assets/fonts).
+
+### Optional playback checks
+
+After preparing the media, install Python Playwright and use an H.264-capable Chromium browser. Set BROWSER_PATH to its executable if using a custom installation. Run `python3 tests/play.py`. It goes through every case, selects a wrong frame and a wrong answer before retrying, checks saved progress, exercises notes and search, and verifies enlarged-video hit detection at four sizes.
