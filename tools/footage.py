@@ -45,6 +45,14 @@ def encode(i, file):
         assert (s['width'],s['height'])==(size,size*9//16) and abs(float(s['duration'])-shot['seconds'])<0.1, (dest,s)
     sp.run(['ffmpeg','-v','error','-y','-ss','0.4','-i',str(OUT/(str(i)+'s.mp4')),'-frames:v','1',
             '-vf','scale=960:-2','-quality','84',str(OUT/(str(i)+'.webp'))],check=True)
+    # Nine evenly spaced frames per film for synchronisation, order and crop puzzles.
+    strip=OUT/(str(i)+'-frames.webp')
+    if not strip.exists():
+        sp.run(['ffmpeg','-v','error','-y','-threads','2','-i',str(OUT/(str(i)+'s.mp4')),
+                '-vf','fps=9/'+str(shot['seconds'])+',scale=416:234,tile=3x3',
+                '-frames:v','1','-quality','84',str(strip)],check=True)
+    frame=inspect(strip)[0]
+    assert (frame['width'],frame['height'])==(1248,702)
     print(i,shot['title'],flush=True)
 
 if __name__=='__main__':

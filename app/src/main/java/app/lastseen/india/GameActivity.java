@@ -48,7 +48,9 @@ public final class GameActivity extends Activity {
         cfg.setTextZoom(100);
         game.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
-                return true;
+                String url=r.getUrl().toString();
+                return !(r.isForMainFrame() && ("https://"+HOST+"/index.html").equals(url) ||
+                         r.isForMainFrame() && ("https://"+HOST+"/classic.html").equals(url));
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r) {
                 return asset(r);

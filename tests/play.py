@@ -12,7 +12,7 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('BROWSER_PATH'),headless=True,args=['--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required','--allow-file-access-from-files'])
  p=b.new_page(viewport=dict(width=360,height=740),is_mobile=True,has_touch=True)
  p.on('pageerror',lambda x: errors.append(str(x)))
- p.goto((assets/'index.html').as_uri())
+ p.goto((assets/'classic.html').as_uri())
  p.evaluate("document.fonts.ready")
  p.evaluate("data.static=true; data.hd=true; data.sound=false;save()")
  for index in range(100):
