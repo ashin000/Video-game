@@ -73,3 +73,11 @@ button.kept{color:var(--good);background:#79debf0d}
  .workbench .cta{margin-top:9px;min-height:46px}
  .instruction{margin-top:9px}.align .cta{margin:0}
 }
+.coldDoor{background:linear-gradient(90deg,#0f2826f5,#10342dbd),url('film/32.webp') center/cover;border:1px solid #7adfc17d;color:var(--ink);padding:10px 14px;min-height:62px;border-radius:13px;justify-content:flex-start;gap:14px;width:100%;margin:4px 0 18px}
+.coldDoor span,.coldDoor>svg{color:var(--good)}
+.coldDoor div{flex:1}.coldDoor b,.coldDoor small{display:block}
+.coldDoor b{font-size:1.05rem}.coldDoor small{font-size:.78rem;color:#c3dbd6}
+.page-home .landing{margin-top:max(84px,11vh)}
+.page-home .landing h1{margin-bottom:10px}
+.page-home .landing .cta{margin-top:11px}
+@media(max-height:730px){.page-home .landing{margin-top:70px}.page-home .landing .coldDoor{margin-bottom:11px;min-height:52px}.page-home .landing h1{font-size:10.6vh}}

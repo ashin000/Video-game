@@ -49,8 +49,9 @@ public final class GameActivity extends Activity {
         game.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
                 String url=r.getUrl().toString();
-                return !(r.isForMainFrame() && ("https://"+HOST+"/index.html").equals(url) ||
-                         r.isForMainFrame() && ("https://"+HOST+"/classic.html").equals(url));
+                String origin="https://"+HOST+"/";
+                return !r.isForMainFrame() || !(url.equals(origin+"index.html") ||
+                        url.equals(origin+"classic.html") || url.equals(origin+"cold.html"));
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r) {
                 return asset(r);

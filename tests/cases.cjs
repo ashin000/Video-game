@@ -33,12 +33,12 @@ const scripts=['world.js','reels.js','missions.js'].map(f=>fs.readFileSync(path.
 const {missions,methods,targetAt}=vm.runInNewContext(scripts+'\n;({missions,methods,targetAt})');
 const tasks=missions.flatMap(m=>m.shots);
 assert.equal(missions.length,100);
-assert.equal(sources.length,32);
+assert.equal(sources.length,37);
 assert.equal(new Set(sources.map(s=>s.id)).size,sources.length);
 for(const key of ['title','intro','outcome'])assert.equal(new Set(missions.map(m=>m[key])).size,100);
 assert.equal(new Set(tasks.map(s=>s.prompt)).size,tasks.length,'Every task must have a distinct instruction');
 assert.equal(new Set(missions.map(m=>m.shots.map(s=>s.kind).join('/'))).size,100,'Duplicate method sequence');
-assert.equal(new Set(tasks.map(s=>s.film)).size,sources.length);
+assert.equal(new Set(tasks.map(s=>s.film)).size,32);
 assert.equal(new Set(tasks.map(s=>s.kind)).size,15);
 for(const m of missions){
  assert.ok(m.shots.length>=1&&m.shots.length<=5);
@@ -66,4 +66,25 @@ for(const m of missions){
   }
  }
 }
-console.log('PASS: 100 unique investigation paths, '+tasks.length+' prompts, 15 methods, '+sources.length+' films.');
+console.log('PASS: 100 unique investigation paths, '+tasks.length+' prompts, 15 methods, '+sources.length+' films in the combined library.');
+
+// Each cold case must be playable even when the earlier cases are untouched.
+const cold=vm.runInNewContext(fs.readFileSync(path.join(dir,'cold/cases.js'),'utf8')+'\ncoldFiles');
+assert.equal(cold.length,3);
+const leads=cold.flatMap(c=>c.leads);
+assert.equal(new Set(leads.map(l=>l.id)).size,12);
+assert.equal(new Set(leads.map(l=>l.task)).size,12);
+for(const [i,story] of cold.entries()){
+ assert(sources[story.film]&&story.leads.length===4);
+ assert.equal(story.choices.length,story.endings.length);
+ assert(story.choices[story.best]&&new Set(story.choices).size===story.choices.length);
+ assert(story.endings.every(([name,desc])=>name&&desc));
+ const available=new Set();
+ for(let pass=0;pass<story.leads.length;pass++)story.leads.forEach((l,n)=>{
+  assert(sources[l.film]&&l.finding&&l.hint&&l.task&&l.badge);
+  if(l.requires.every(dep=>available.has(dep)))available.add(n);
+ });
+ assert.equal(available.size,story.leads.length,story.title+' has inaccessible leads');
+ assert.equal(fs.readFileSync(path.join(dir,'cold/'+i+'.ogg')).subarray(0,4).toString(),'OggS');
+}
+console.log('PASS: 3 cold cases, 12 reachable leads, 11 final choices and 3 ambient tracks.');

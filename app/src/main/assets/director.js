@@ -19,14 +19,15 @@ function home(){
  const f=missions[data.active],st=data.files[f.id],num=count(),done=num===100&&st&&st.done;
  return `<section class="title">
  <div class="poster"></div><div class="shade"></div>
- <div class="toolbar"><div class="brand">${icon('lens',23)}<span>VIDEO EDITION</span></div>
+ <div class="toolbar"><div class="brand">${icon('lens',23)}<span>THE ARCHIVE &nbsp; / &nbsp; 03</span></div>
  <div class="group">${roundBtn('sound',data.sound?'volume':'mute','Toggle sounds')}${roundBtn('settings','options','Game settings')}</div></div>
  <div class="landing">
  <div class="super"><i></i>THE INDIA FILES<i></i></div>
  <h1>LAST SEEN<span>.</span></h1>
+ ${btn('cold','<span>'+icon('lens',22)+'</span><div><b>Cold cases</b><small>Three long investigations</small></div>'+icon('right',18),'coldDoor')}
  <div class="lead">${done?'All films recovered':'File '+serial(f.id)+' &nbsp;·&nbsp; '+f.city}</div>
  <div class="episode">${done?'100 cases closed':f.title}</div>
- ${cta(done?'files':'case:'+f.id,done?'Review your cases':st?'Continue investigation':f.id?'Play this case':'Play the first case',done?'folder':'play')}
+ ${cta(done?'files':'case:'+f.id,done?'Review your cases':st?'Continue investigation':f.id?'Play this case':'Play video case 001',done?'folder':'play')}
  ${btn('files',icon('folder')+'<b>Video cases</b><span>'+num+' / 100</span>'+icon('right',17),'linkrow')}
  <div class="total"><i style="width:${num}%"></i></div>
  ${btn('how',icon('help',16)+' How to play','smalllink')}
@@ -60,14 +61,14 @@ function settings(){
  <p class="quiet">Classic mode has the original interviews and codes. It keeps a separate save on this device.</p></div>`
 }
 function credits(){
- return topBar('Credits')+`<div class="content"><h2>Behind the files</h2><p>Last Seen · Video edition 2.0</p><p>All cases are fictional. Stock footage illustrates the clues. The people and places filmed have no connection to the stories. Some locations stand in for others.</p>
- <p>${film.length} silent live-action clips from Pexels appear across the cases. Each is packaged in 3840 × 2160 and 1280 × 720. Display resolution depends on your device. Video puzzles also use smaller extracts and still frames. The cover artwork was AI-generated.</p>
+ return topBar('Credits')+`<div class="content"><h2>Behind the files</h2><p>Last Seen · Cold Cases · 3.0</p><p>All cases are fictional. Stock footage illustrates the clues. The people and places filmed have no connection to the stories. Some locations stand in for others.</p>
+ <p>${film.length} silent live-action clips from Pexels appear across the cases. Each is packaged in 3840 × 2160 and 1280 × 720. Display resolution depends on your device. Video puzzles also use smaller extracts and still frames. Cold Cases adds five source films, atmospheric effects and reconstructed exhibits. The cover artwork was AI-generated.</p>
  ${label('Camera credits · Pexels')}
  ${film.map(f=>'<div class="credit"><b>'+esc(f.by)+'</b> · '+f.id+'<small>'+esc(f.title)+'</small></div>').join('')}
  <p>Bebas Neue and DM Sans · SIL Open Font License. License texts are included with the fonts.</p></div>`
 }
 function how(){
- return topBar('Field guide')+`<div class="content"><h2>Follow the film</h2><p>Read the dispatch and use the film to solve it. A new task appears with each piece of evidence. All 100 cases are open. You can start anywhere.</p>
+ return topBar('Field guide')+`<div class="content"><h2>Follow the film</h2><p>Read the dispatch and use the film to solve it. A new task appears with each piece of evidence. All 100 short cases are open. For longer investigations, open Cold cases on the home screen. You can start anywhere.</p>
  <p>Pause, drag the timeline, or use half speed. Tap the light bulb for help. A missed clue costs no lives. Tap the resolution to switch between 4K and 720p.</p>
  <p lang="ta">காணொளியைப் பார்த்து தடயங்களைத் தேடுங்கள். தேவைப்பட்டால் காணொளியை நிறுத்தி மீண்டும் பாருங்கள். உதவிக்கு விளக்கு சின்னத்தைத் தொடுங்கள்.</p>
  ${Object.values(methods).map(([title,desc])=>'<div class="guide">'+label(title,'orange')+'<p>'+desc+'</p></div>').join('')}
@@ -446,6 +447,7 @@ function action(what){
  case 'set':data[a]=!data[a];if(a==='hd')preferSmall=false;save();return render('settings',true);
  case 'how':prev=page;return render('how');
  case 'home':case 'settings':case 'credits':return render(k);
+ case 'cold':return location.replace('cold.html');
  case 'classic':return location.replace('classic.html');
  case 'hint':return hint();
  case 'play':return v.paused?play():pause();
