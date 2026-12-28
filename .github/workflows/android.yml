@@ -2,10 +2,11 @@ name: Last Seen Android
 on:
   push:
     branches: [main]
-    paths: ['app/**', 'tools/**', 'footage.json', 'tests/**']
+    paths: ['app/**', 'tools/**', 'footage.json', 'tests/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: last-seen-${{ github.ref }}
   cancel-in-progress: true
@@ -27,12 +28,46 @@ jobs:
       - name: Test the case library
         run: node tests/cases.cjs
       - name: Prepare licensed offline footage
-        run: python3 tools/footage.py
-      - name: Build and verify a signed test APK
-        run: bash tools/build.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/try-previous-film.sh || python3 tools/footage.py
+      - name: Build and verify the Android packages
+        run: |
+          bash tools/build.sh
+          bash tools/build.sh hd
+          bash tools/build.sh 4k
       - uses: actions/upload-artifact@v4
         with:
           name: LastSeen-Android
           path: build/LastSeen.apk
           if-no-files-found: error
           compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LastSeen-HD
+          path: build/LastSeen-HD.apk
+          if-no-files-found: error
+          compression-level: 0
+      - name: Check installation and launch on Android 15
+        timeout-minutes: 12
+        env:
+          ANDROID_SERIAL: emulator-5554
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+          image="system-images;android-35;google_apis;x86_64"
+          sdkmanager "platform-tools" "emulator" "$image" > build/sdk.log
+          echo no | avdmanager create avd -n lastseen -k "$image" --force
+          adb start-server
+          emulator @lastseen -port 5554 -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect -no-metrics >build/emulator.log 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          timeout 180 adb wait-for-device || { tail -60 build/emulator.log; exit 1; }
+          timeout 240 adb shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+          adb shell input keyevent 82
+          bash tests/install.sh || { adb logcat -b crash -d; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-launch-checks
+          path: build/*.png
+          if-no-files-found: error

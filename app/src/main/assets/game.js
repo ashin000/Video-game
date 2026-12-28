@@ -89,7 +89,7 @@ function player(id,mode) {
  </div><div class="control">
  ${btn('play',icon('play',17),'compact','Play or pause')}
  <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Video position">
- <span id="clock">0:00</span>${btn('quality','4K','quality','Change video quality')}${btn('zoom',icon('zoom',17),'compact','Enlarge video')}</div></div>`
+ <span id="clock">0:00</span>${resolutionButton()}${btn('zoom',icon('zoom',17),'compact','Enlarge video')}</div></div>`
 }
 function fieldRow(){
  return `<div class="serial"><div>${label('Field ref')}<strong>LS-${c.ref}</strong></div><div>${label(c.kind===1?'Camera time':'Field time')}<strong>${c.lookup}</strong></div></div>`
@@ -128,7 +128,7 @@ let showingStill=false;
 function mountFilm(){
  const v=$('video'),frame=$('#frame');if(!v||!frame)return;
  const index=Number(frame.dataset.id), file=window.film[index];
- const archive=$('.viewer').dataset.mode==='archive',small=data.hd||preferSmall;
+ const archive=$('.viewer').dataset.mode==='archive',small=hdOnly||data.hd||preferSmall;
  const seek=$('#scrub'),play=$('[data-do="play"]');
  let q=small?'s':'u',fileTime=0;
  showingStill=false;
@@ -210,14 +210,14 @@ function result(){
 }
 function settings(){
  return topBar('Settings')+`<div class="content"><h2>Field kit</h2>
- ${[['sound','Sound effects','Message and camera sounds','sound'],['hd','Prefer 720p','Use less decoding power than 4K','camera'],['big','Larger text','Increase story text size','paper'],['static','Reduce motion','Start clips paused and limit animation','pause']].map(([k,n,d,i])=>btn('set:'+k,icon(i)+'<span class="info"><b>'+n+'</b><small>'+d+'</small></span><span class="switch '+(data[k]?'checked':'')+'"></span>','approw')).join('')}
+ ${[['sound','Sound effects','Message and camera sounds','sound'],['hd','Prefer 720p','Use less decoding power than 4K','camera'],['big','Larger text','Increase story text size','paper'],['static','Reduce motion','Start clips paused and limit animation','pause']].filter(allowSetting).map(([k,n,d,i])=>btn('set:'+k,icon(i)+'<span class="info"><b>'+n+'</b><small>'+d+'</small></span><span class="switch '+(data[k]?'checked':'')+'"></span>','approw')).join('')}
  <p>${memoryOnly?'Storage is unavailable. Progress lasts only for this session.':'Your progress and notes are saved on this device. Uninstalling clears them.'}</p>
  ${btn('credits','Film credits and information '+icon('right',17),'linkrow')}
  ${btn('how','How to play '+icon('right',17),'linkrow')}</div>`
 }
 function credits(){
  return topBar('Credits')+`<div class="content"><h2>Behind the files</h2><p>Last Seen · The India Files<br>Video edition · Classic mode</p><p>These stories, witnesses and records are fictional. Scenes are illustrative. The people and real places in the footage have no connection to the incidents. Your own phone, contacts and photos are never accessed.</p>
- <p>Classic mode uses the first twenty clips in this collection. Source files are 3840 × 2160 with sound removed. 4K describes the video file. Playback depends on the display and decoder. Cover artwork was AI-generated.</p>
+ <p>Classic mode uses the first twenty clips in this collection. ${hdOnly?'This edition includes 1280 × 720 clips.':'Source files are 3840 × 2160 with sound removed. 4K describes the video file.'} Playback depends on the display and decoder. Cover artwork was AI-generated.</p>
  ${label('Cinematography · Pexels license')}
  ${window.film.map(f=>'<div class="credit"><b>'+esc(f.by)+'</b> · '+f.id+'<small>'+esc(f.title)+'</small></div>').join('')}
  <p>Bebas Neue and DM Sans · SIL Open Font License. License texts are included in the app assets.</p></div>`
@@ -295,9 +295,9 @@ function action(what){
  case 'locked':toast('Collect the previous clue first.');return;
  case 'hint':showHint();return;
  case 'play':{let v=$('video');if(showingStill){toast('Still image mode. Use the timeline.');return}
- if(v.paused)v.play().catch(()=>toast('Try the 720p option.'));else v.pause();return}
+ if(v.paused)v.play().catch(()=>toast(hdOnly?'Tap 720p to retry.':'Try the 720p option.'));else v.pause();return}
  case 'zoom':$('.viewer').classList.toggle('full');return;
- case 'quality':data.hd=$('.quality').textContent==='4K';preferSmall=false;save();render(page,true);toast(data.hd?'720p selected':'Trying 4K');return;
+ case 'quality':if(hdOnly)return render(page,true);data.hd=$('.quality').textContent==='4K';preferSmall=false;save();render(page,true);toast(data.hd?'720p selected':'Trying 4K');return;
  case 'freeze':capture();return;
  case 'seek':$('#frame').seekClip([.35,2,4][a]);return;
  case 'key':enterDigit(a);return;

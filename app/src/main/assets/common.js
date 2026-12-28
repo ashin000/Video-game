@@ -1,6 +1,9 @@
 'use strict';
 const $=s=>document.querySelector(s);
 const main=$('#screen');
+const hdOnly = window.hdOnly === true;
+const allowSetting = ([name]) => name !== 'hd' || !hdOnly;
+const resolutionButton = () => btn('quality',hdOnly?'720p':'4K','quality',hdOnly?'Reload 720p video':'Change resolution');
 const paths={
  back:'M20 12H4m7-7-7 7 7 7',next:'M4 12h16m-7-7 7 7-7 7',right:'m9 5 7 7-7 7',down:'m5 9 7 7 7-7',
  folder:'M2 19V6q0-2 2-2h5l3 3h8q2 0 2 2v10q0 1-2 1H4q-2 0-2-1zm0-9h20',

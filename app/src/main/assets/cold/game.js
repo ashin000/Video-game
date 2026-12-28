@@ -71,7 +71,7 @@ function player(){
  <div id="guide" class="videoOverlay"></div><span class="rec">● &nbsp;RECONSTRUCTION</span></div>
  <div class="control">
  ${btn('play',icon('play',18),'compact','Play or pause')}<input type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub video" id="scrub"><span id="clock">0.0s</span>
- ${btn('speed','1×','speed','Adjust playback speed')}${btn('quality','4K','quality','Change resolution')}</div></div>`
+ ${btn('speed','1×','speed','Adjust playback speed')}${resolutionButton()}</div></div>`
 }
 function exhibit(){
  return hdr('Lead '+num(index)+' / '+num(id))+`<div class="content">
@@ -246,7 +246,7 @@ function seek(n){
 }
 function attach(keep=false){
  const v=$('video[data-film]');if(!v)return;
- let id=+v.dataset.film,sd=small||data.hd;
+ let id=+v.dataset.film,sd=hdOnly||small||data.hd;
  const pos=keep?v.currentTime:0,active=keep?!v.paused:!data.static;
  const btnPlay=$('[data-do="play"]');
  function loop(){
@@ -385,7 +385,7 @@ function action(value){
   ambience();toast(data.sound?'Sound on':'Sound off');return;
  case 'play':return v.paused?playMedia():stopMedia();
  case 'speed':r.speed=r.speed===1?.5:1;document.querySelectorAll('video').forEach(x=>x.playbackRate=r.speed);$('.speed').textContent=r.speed===1?'1×':'½×';return;
- case 'quality':setPref('hd',$('.quality').textContent==='4K');small=false;return attach(true);
+ case 'quality':if(hdOnly)return attach(true);setPref('hd',$('.quality').textContent==='4K');small=false;return attach(true);
  case 'hint':$('#hint').hidden=false;$('#hint').textContent=leadNow.hint;file.hints++;persist();return;
  case 'collect':return collect();
  case 'digit':toggle(r.picks,n);break;

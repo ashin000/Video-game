@@ -53,7 +53,7 @@ function files(){
 }
 function settings(){
  return topBar('Settings')+`<div class="content"><h2>Field kit</h2>
- ${[['sound','Sound effects','Interface feedback','sound'],['hd','Prefer 720p','Lower power use on slower phones','camera'],['big','Larger text','Increase story text size','paper'],['static','Reduce motion','Start clips paused and limit animation','pause']].map(([k,n,d,i])=>btn('set:'+k,icon(i)+'<span class="info"><b>'+n+'</b><small>'+d+'</small></span><span class="switch '+(data[k]?'checked':'')+'"></span>','approw')).join('')}
+ ${[['sound','Sound effects','Interface feedback','sound'],['hd','Prefer 720p','Lower power use on slower phones','camera'],['big','Larger text','Increase story text size','paper'],['static','Reduce motion','Start clips paused and limit animation','pause']].filter(allowSetting).map(([k,n,d,i])=>btn('set:'+k,icon(i)+'<span class="info"><b>'+n+'</b><small>'+d+'</small></span><span class="switch '+(data[k]?'checked':'')+'"></span>','approw')).join('')}
  <p>${memoryOnly?'Storage is unavailable. Progress lasts only for this session.':'Your progress is saved here after each scene. Uninstalling clears this copy.'}</p>
  ${btn('credits','Film credits '+icon('right',17),'linkrow')}
  ${btn('how','How to play '+icon('right',17),'linkrow')}
@@ -61,15 +61,15 @@ function settings(){
  <p class="quiet">Classic mode has the original interviews and codes. It keeps a separate save on this device.</p></div>`
 }
 function credits(){
- return topBar('Credits')+`<div class="content"><h2>Behind the files</h2><p>Last Seen · Cold Cases · 3.0</p><p>All cases are fictional. Stock footage illustrates the clues. The people and places filmed have no connection to the stories. Some locations stand in for others.</p>
- <p>${film.length} silent live-action clips from Pexels appear across the cases. Each is packaged in 3840 × 2160 and 1280 × 720. Display resolution depends on your device. Video puzzles also use smaller extracts and still frames. Cold Cases adds five source films, atmospheric effects and reconstructed exhibits. The cover artwork was AI-generated.</p>
+ return topBar('Credits')+`<div class="content"><h2>Behind the files</h2><p>Last Seen · Cold Cases · 3.1</p><p>All cases are fictional. Stock footage illustrates the clues. The people and places filmed have no connection to the stories. Some locations stand in for others.</p>
+ <p>${film.length} silent live-action clips from Pexels appear across the cases. ${hdOnly?'Each is packaged in 1280 × 720.':'Each is packaged in 3840 × 2160 and 1280 × 720.'} Display resolution depends on your device. Video puzzles also use smaller extracts and still frames. Cold Cases adds five source films, atmospheric effects and reconstructed exhibits. The cover artwork was AI-generated.</p>
  ${label('Camera credits · Pexels')}
  ${film.map(f=>'<div class="credit"><b>'+esc(f.by)+'</b> · '+f.id+'<small>'+esc(f.title)+'</small></div>').join('')}
  <p>Bebas Neue and DM Sans · SIL Open Font License. License texts are included with the fonts.</p></div>`
 }
 function how(){
  return topBar('Field guide')+`<div class="content"><h2>Follow the film</h2><p>Read the dispatch and use the film to solve it. A new task appears with each piece of evidence. All 100 short cases are open. For longer investigations, open Cold cases on the home screen. You can start anywhere.</p>
- <p>Pause, drag the timeline, or use half speed. Tap the light bulb for help. A missed clue costs no lives. Tap the resolution to switch between 4K and 720p.</p>
+ <p>Pause, drag the timeline, or use half speed. Tap the light bulb for help. A missed clue costs no lives. ${hdOnly?'Tap 720p to reload a clip.':'Tap the resolution to switch between 4K and 720p.'}</p>
  <p lang="ta">காணொளியைப் பார்த்து தடயங்களைத் தேடுங்கள். தேவைப்பட்டால் காணொளியை நிறுத்தி மீண்டும் பாருங்கள். உதவிக்கு விளக்கு சின்னத்தைத் தொடுங்கள்.</p>
  ${Object.values(methods).map(([title,desc])=>'<div class="guide">'+label(title,'orange')+'<p>'+desc+'</p></div>').join('')}
  ${cta('back','Got it','check')}</div>`
@@ -95,7 +95,7 @@ function player(){
  ${btn('play',icon('play',18),'compact','Play or pause')}
  <input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Video timeline">
  <span id="clock">0:00.0</span>
- ${btn('speed','1×','rate','Playback speed')}${btn('quality','4K','quality','Change resolution')}${btn('zoom',icon('zoom',17),'compact','Enlarge video')}
+ ${btn('speed','1×','rate','Playback speed')}${resolutionButton()}${btn('zoom',icon('zoom',17),'compact','Enlarge video')}
  </div></div>`
 }
 function scene(){
@@ -231,7 +231,7 @@ function looping(){
 function play(){
  const v=$('#clip'),insert=$('#insert');
  if(!v)return;
- v.play().catch(err=>{if(v.isConnected&&err.name!=='AbortError')toast('Tap play again or switch to 720p.')});
+ v.play().catch(err=>{if(v.isConnected&&err.name!=='AbortError')toast(hdOnly?'Tap 720p to retry.':'Tap play again or switch to 720p.')});
  if(insert)insert.play().catch(()=>{})
 }
 function pause(){
@@ -245,7 +245,7 @@ function seek(percent){
 function loadFilm(keep=false){
  const v=$('#clip'),insert=$('#insert'),index=page==='outcome'?c.shots[c.shots.length-1].film:state.film;
  const sceneView=page==='scene',offset=keep?v.currentTime:0,run=keep?!v.paused:!data.static;
- let quality=data.hd||preferSmall?'s':'u';
+ let quality=hdOnly||data.hd||preferSmall?'s':'u';
  clearTimeout(deadline);cancelAnimationFrame(animation);
  if(sceneView){
   $('#buffer').hidden=false;$('#buffer').textContent='Loading film…';
@@ -451,7 +451,7 @@ function action(what){
  case 'classic':return location.replace('classic.html');
  case 'hint':return hint();
  case 'play':return v.paused?play():pause();
- case 'quality':data.hd=$('.quality').textContent==='4K';preferSmall=false;save();return loadFilm(true);
+ case 'quality':if(hdOnly)return loadFilm(true);data.hd=$('.quality').textContent==='4K';preferSmall=false;save();return loadFilm(true);
  case 'zoom':return $('.viewer').classList.toggle('full');
  case 'speed':
   s.speed=s.speed===1?.5:1;v.playbackRate=s.speed;

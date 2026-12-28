@@ -2,6 +2,12 @@
 
 An offline Android investigation game set across India. Choose **Cold cases** on the home screen for the three longer stories or **Video cases** for the original 100 short investigations.
 
+## Install options in 3.1
+
+**Last Seen HD** packages all cases and all 37 clips in 720p. It uses a separate app ID, `app.lastseen.casefiles`, so an existing install of Last Seen Video can stay on the device. The two apps have independent saves. There is no automatic transfer between them. Keep the older install to retain its progress.
+
+**Last Seen 4K** uses the HD app ID and includes both 720p and 4K. The two copies can update each other with the same signing key. To retain progress use updates from the same distributor. Android will reject a differently signed update even when the title is the same.
+
 ## Cold cases 3.0
 
 - **The Man in 8C** · Kochi. A confession surfaces 28 years after a passenger disappears from a flight. Examine the paper, compare currency serials, question the reporter and reconstruct what a witness actually said. Decide which claims the evidence supports.
@@ -9,7 +15,7 @@ An offline Android investigation game set across India. Choose **Cold cases** on
 - **Platform Zero** · Mumbai. A porter’s cassette and a damaged reel offer two versions of his last shift. Restore the sequence, catch a cut and compare torn parcel receipts to find the original film.
 - Each story has four leads. Pick which lead to follow first. New evidence opens more lines of inquiry. File an early theory or gather more proof. The game saves notes, findings and outcomes on the device. Reopen the evidence to try another ending.
 - The first story draws inspiration from the D. B. Cooper mystery. All people, airlines, testimony, records and conclusions in the game are fictional. The scenes combine real stock video, three original ambient sound effects, captions and interactive reconstructions. The interviews are written dialogue.
-- The package remains `app.lastseen.reels`. Version 3 preserves version 2 progress when installed over a copy signed with the same key.
+- The original full package remains `app.lastseen.reels`. Version 3 preserves version 2 progress when installed over a copy signed with the same key.
 
 ## Short video cases and Classic mode
 
@@ -22,7 +28,7 @@ An offline Android investigation game set across India. Choose **Cold cases** on
 
 ## Getting the Android test build
 
-Open [Actions](../../actions/workflows/android.yml), choose a successful **Last Seen Android** run, and download the **LastSeen-Android** artifact. Extract the ZIP to get the APK. The workflow runs on changes to the game, tests or build scripts on main. It can also be run manually.
+Open [Actions](../../actions/workflows/android.yml), choose a successful **Last Seen Android** run, and download the **LastSeen-Android** artifact. Extract the ZIP to get the APK. The separate **LastSeen-HD** artifact contains the smaller edition. The workflow runs on changes to the game, tests or build scripts on main. It can also be run manually.
 
 Android 8 or later with an up-to-date Android System WebView is recommended. This is a test build. Each new hosted runner generates a fresh test signing key. APKs with different signatures cannot update each other. Keep a stable signing key outside Git for any release intended to receive updates.
 
@@ -35,6 +41,8 @@ node tests/cases.cjs
 python3 tools/footage.py
 bash tools/build.sh
 ```
+
+Run `bash tools/build.sh hd` or `bash tools/build.sh 4k` for the alternate install, written to `build/LastSeen-HD.apk` or `build/LastSeen-4K.apk`. Both use the same local key. On an isolated test emulator, build all three editions and run `ANDROID_SERIAL=emulator-5554 bash tests/install.sh` to verify coexistence, updating and launch. CI uses an Android 15 emulator and a temporary test key. It reuses verified film assets from the 3.0 build while available and runs the encoder if the source list changes or that artifact expires.
 
 The media step requires internet access during the first build. It fetches the specific sources in [footage.json](footage.json), verifies their hashes and dimensions and builds muted clips, poster images and nine reference frames per film. The generated assets and cache are excluded from Git. Remove the generated film directory and rerun the media step to re-encode. The installed game needs no network.
 

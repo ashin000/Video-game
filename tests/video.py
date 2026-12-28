@@ -112,7 +112,9 @@ with sync_playwright() as pw:
     def click(q):
         page.locator('[data-do="'+q+'"]').first.evaluate("e=>e.click()")
     click("settings")
-    for name in ["hd","static","sound"]:
+    compact = page.evaluate("window.hdOnly===true")
+    assert page.locator('[data-do="set:hd"]').count() == (0 if compact else 1)
+    for name in (["static","sound"] if compact else ["hd","static","sound"]):
         click("set:"+name)
     click("back")
     played=[]
